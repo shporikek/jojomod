@@ -1,0 +1,36 @@
+{
+  "targets": [
+    "swap"
+  ],
+  "passes": [
+    {
+      "name": "jojo_ripples:time_stop",
+      "intarget": "minecraft:main",
+      "outtarget": "swap",
+      "uniforms": [
+        { "name": "TSEffectLength", "values": [ 35.0 ] },
+        {
+          "name": "RedMatrix",
+          "values": [ 0.55, 0.40, 0.12 ]
+        },
+        {
+          "name": "GreenMatrix",
+          "values": [ 0.22, 0.68, 0.12 ]
+        },
+        {
+          "name": "BlueMatrix",
+          "values": [ 0.18, 0.42, 0.32 ]
+        },
+        {
+          "name": "Saturation",
+          "values": [ 0.42 ]
+        }
+      ]
+    },
+    {
+      "name": "blit",
+      "intarget": "swap",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}

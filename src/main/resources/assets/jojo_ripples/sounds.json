@@ -1,0 +1,493 @@
+{
+  "stone_mask_activation_entity": {
+    "subtitle": "jojo_ripples.subtitle.stone_mask_activation_entity",
+    "sounds": [ "jojo_ripples:stone_mask_activation_entity" ]
+  },
+  "stone_mask_activation": {
+    "subtitle": "jojo_ripples.subtitle.stone_mask_activation",
+    "sounds": [ "jojo_ripples:stone_mask_activation" ]
+  },
+  "stone_mask_deactivation": {
+    "subtitle": "jojo_ripples.subtitle.stone_mask_deactivation",
+    "sounds": [ "jojo_ripples:stone_mask_deactivation" ]
+  },
+  "blade_hat_throw": {
+    "subtitle": "jojo_ripples.subtitle.blade_hat_throw",
+    "sounds": [ "jojo_ripples:blade_hat_throw" ]
+  },
+  "blade_hat_spinning": {
+    "subtitle": "jojo_ripples.subtitle.blade_hat_spinning",
+    "sounds": [ "jojo_ripples:blade_hat_spinning_1", "jojo_ripples:blade_hat_spinning_2", "jojo_ripples:blade_hat_spinning_3" ]
+  },
+  "blade_hat_entity_hit": {
+    "subtitle": "jojo_ripples.subtitle.blade_hat_entity_hit",
+    "sounds": [ "jojo_ripples:blade_hat_entity_hit" ]
+  },
+  "pillar_man_awakening": {
+    "subtitle": "jojo_ripples.subtitle.pillar_man_awakening",
+    "sounds": [ "jojo_ripples:pillar_man_awakening" ]
+  },
+  "pillar_man_heat_mode": {
+    "sounds": [ "jojo_ripples:pillar_man_heat_mode" ]
+  },
+  "pillar_man_wind_mode": {
+    "sounds": [ "jojo_ripples:pillar_man_wind_mode", "jojo_ripples:pillar_man_wind_mode2" ]
+  },
+  "pillar_man_light_mode": {
+    "sounds": [ "jojo_ripples:pillar_man_light_mode" ]
+  },
+  "aja_stone_charging": {
+    "subtitle": "jojo_ripples.subtitle.aja_stone_charging",
+    "sounds": [ "jojo_ripples:aja_stone_charging" ]
+  },
+  "aja_stone_beam": {
+    "subtitle": "jojo_ripples.subtitle.aja_stone_beam",
+    "sounds": [ "jojo_ripples:aja_stone_beam" ]
+  },
+  "clackers": {
+    "subtitle": "jojo_ripples.subtitle.clackers",
+    "sounds": [ 
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch" : 2.0
+      }
+    ]
+  },
+  "tommy_gun_loop": {
+    "subtitle": "jojo_ripples.subtitle.tommy_gun_shot",
+    "sounds": [ "jojo_ripples:tommy_gun_loop" ]
+  },
+  "tommy_gun_shot": {
+    "subtitle": "jojo_ripples.subtitle.tommy_gun_shot",
+    "sounds": [ "jojo_ripples:bullet_shot" ]
+  },
+  "tommy_gun_no_ammo": {
+    "subtitle": "jojo_ripples.subtitle.tommy_gun_trigger",
+    "sounds": [ "jojo_ripples:tommy_gun_trigger" ]
+  },
+  "molotov_throw": {
+    "subtitle": "jojo_ripples.subtitle.molotov_throw",
+    "sounds": [ "minecraft:random/bow" ]
+  },
+  "knife_throw": {
+    "subtitle": "jojo_ripples.subtitle.knife_throw",
+    "sounds": [ "jojo_ripples:knife_throw" ]
+  },
+  "knives_throw": {
+    "subtitle": "jojo_ripples.subtitle.knives_throw",
+    "sounds": [ "jojo_ripples:knives_throw" ]
+  },
+  "knife_hit": {
+    "subtitle": "jojo_ripples.subtitle.knife_hit",
+    "sounds": [ "jojo_ripples:knife_hit" ]
+  },
+  "water_splash": {
+    "subtitle": "jojo_ripples.subtitle.liquid_splash",
+    "sounds": [ "jojo_ripples:water_splash" ]
+  },
+  "clothes_sewed": {
+    "subtitle": "jojo_ripples.subtitle.clothes_sewed",
+    "sounds": [ "jojo_ripples:sewing_machine" ]
+  },
+  "walkman_rewind": {
+    "sounds": [ "jojo_ripples:walkman_rewind" ]
+  },
+  "map_bought_snowy": {
+    "sounds": [ "jojo_ripples:map_bought_snowy" ]
+  },
+  "map_bought_mountain": {
+    "sounds": [ "jojo_ripples:map_bought_mountain" ]
+  },
+  "map_bought_jungle": {
+    "sounds": [ "jojo_ripples:map_bought_jungle" ]
+  },
+  "vampire_blood_drain": {
+    "subtitle": "jojo_ripples.subtitle.blood_drain",
+    "sounds": [ "jojo_ripples:vampire_blood_drain" ]
+  },
+  "vampire_swipe": {
+    "subtitle": "jojo_ripples.subtitle.stand_punch_swing",
+    "sounds": [ 
+      {
+        "name": "jojo_ripples:stand_punch_swing",
+        "type": "event",
+        "pitch" : 0.5
+      }
+    ]
+  },
+  "vampire_claw_lacerate": {
+    "subtitle": "jojo_ripples.subtitle.stand_attack_strong",
+    "sounds": [ "jojo_ripples:attack_blood_splash" ]
+  },
+  "vampire_freeze": {
+    "subtitle": "jojo_ripples.subtitle.freeze",
+    "sounds": [ "jojo_ripples:vampire_freeze" ]
+  },
+  "vampire_dark_aura": {
+    "sounds": [ "minecraft:mob/wither/spawn" ]
+  },
+  "vampire_cure_start": {
+    "subtitle": "jojo_ripples.subtitle.vampire_cure_start",
+    "sounds": [ "minecraft:mob/zombie/remedy" ]
+  },
+  "vampire_cure_end": {
+    "subtitle": "jojo_ripples.subtitle.vampire_cure_end",
+    "sounds": [ "minecraft:mob/zombie/unfect" ]
+  },
+  "zombie_devour": {
+    "subtitle": "jojo_ripples.subtitle.devouring",
+    "sounds": [ "jojo_ripples:zombie_devour" ]
+  },
+  "zombie_swipe": {
+    "subtitle": "jojo_ripples.subtitle.stand_punch_swing",
+    "sounds": [ 
+      {
+        "name": "jojo_ripples:stand_punch_swing",
+        "type": "event",
+        "pitch" : 0.5
+      }
+    ]
+  },
+  "zombie_claw_lacerate": {
+    "subtitle": "jojo_ripples.subtitle.stand_attack_strong",
+    "sounds": [ "jojo_ripples:attack_blood_splash" ]
+  },
+  "pillar_man_absorption": {
+    "subtitle": "jojo_ripples.subtitle.blood_drain",
+    "sounds": [ "jojo_ripples:vampire_blood_drain" ]
+  },
+  "pillar_man_swing": {
+    "subtitle": "jojo_ripples.subtitle.stand_punch_swing",
+    "sounds": [ 
+      {
+        "name": "jojo_ripples:stand_punch_swing",
+        "type": "event",
+        "pitch" : 0.5
+      }
+    ]
+  },
+  "pillar_man_punch": {
+    "subtitle": "jojo_ripples.subtitle.stand_attack_strong",
+    "sounds": [ "jojo_ripples:punch_heavy" ]
+  },
+  "pillar_man_strong_regen": {
+    "subtitle": "jojo_ripples.subtitle.pillar_man_regen",
+    "sounds": [ "jojo_ripples:vampire_blood_drain" ]
+  },
+  "pillar_man_evasion": {
+    "subtitle": "jojo_ripples.subtitle.attack_evasion",
+    "sounds": [ 
+      {
+        "name": "jojo_ripples:stand_punch_swing",
+        "type": "event",
+        "pitch" : 0.5
+      }
+    ]
+  },
+  "bucket_fill_boiling_blood": {
+    "subtitle": "subtitles.item.bucket.fill",
+    "sounds": [ 
+      {
+        "name": "minecraft:item.bucket.fill_lava",
+        "type": "event"
+      }
+    ]
+  },
+  "bucket_empty_boiling_blood": {
+    "subtitle": "subtitles.item.bucket.empty",
+    "sounds": [ 
+      {
+        "name": "minecraft:item.bucket.empty_lava",
+        "type": "event"
+      }
+    ]
+  },
+  "boiling_blood_pop": {
+    "subtitle": "jojo_ripples.subtitle.block.boiling_blood.ambient",
+    "sounds": [ 
+      {
+        "name": "minecraft:block.lava.pop",
+        "type": "event"
+      }
+    ]
+  },
+  "boiling_blood_ambient": {
+    "subtitle": "jojo_ripples.subtitle.block.boiling_blood.ambient",
+    "sounds": [ 
+      {
+        "name": "minecraft:block.lava.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "heavy_punch": {
+    "subtitle": "subtitles.entity.player.attack.strong",
+    "sounds": [ "jojo_ripples:punch_heavy" ]
+  },
+  "hamon_pick_jonathan": {
+    "sounds": [ "jojo_ripples:hamon_pick_jonathan" ]
+  },
+  "hamon_pick_zeppeli": {
+    "sounds": [ "jojo_ripples:hamon_pick_zeppeli" ]
+  },
+  "hamon_pick_joseph": {
+    "sounds": [ "jojo_ripples:hamon_pick_joseph" ]
+  },
+  "hamon_pick_caesar": {
+    "sounds": [ "jojo_ripples:hamon_pick_caesar" ]
+  },
+  "hamon_pick_lisa_lisa": {
+    "sounds": [ "jojo_ripples:hamon_pick_lisa_lisa" ]
+  },
+  "hamon_spark": {
+    "subtitle": "jojo_ripples.subtitle.hamon_sparks",
+    "sounds": [ "jojo_ripples:hamon_spark", "jojo_ripples:hamon_spark_2" ]
+  },
+  "hamon_sparks_long": {
+    "subtitle": "jojo_ripples.subtitle.hamon_sparks",
+    "sounds": [ "jojo_ripples:hamon_sparks_long", "jojo_ripples:hamon_sparks_long_2", "jojo_ripples:hamon_sparks_long_3" ]
+  },
+  "hamon_spark_short": {
+    "subtitle": "jojo_ripples.subtitle.hamon_sparks",
+    "sounds": [ "jojo_ripples:hamon_spark_short_1", "jojo_ripples:hamon_spark_short_2", "jojo_ripples:hamon_spark_short_3",
+                "jojo_ripples:hamon_spark_short_4", "jojo_ripples:hamon_spark_short_5", "jojo_ripples:hamon_spark_short_6",
+                "jojo_ripples:hamon_spark_short_7", "jojo_ripples:hamon_spark_short_8", "jojo_ripples:hamon_spark_short_9",
+                "jojo_ripples:hamon_spark_short_10", "jojo_ripples:hamon_spark_short_11", "jojo_ripples:hamon_spark_short_12",
+                "jojo_ripples:hamon_spark_short_13", "jojo_ripples:hamon_spark_short_14", "jojo_ripples:hamon_spark_short_15",
+                "jojo_ripples:hamon_spark_short_16", "jojo_ripples:hamon_spark_short_17", "jojo_ripples:hamon_spark_short_18",
+                "jojo_ripples:hamon_spark_short_19", "jojo_ripples:hamon_spark_short_20", "jojo_ripples:hamon_spark_short_21",
+                "jojo_ripples:hamon_spark_short_22", "jojo_ripples:hamon_spark_short_23", "jojo_ripples:hamon_spark_short_24",
+                "jojo_ripples:hamon_spark_short_25", "jojo_ripples:hamon_spark_short_26", "jojo_ripples:hamon_spark_short_27",
+                "jojo_ripples:hamon_spark_short_28", "jojo_ripples:hamon_spark_short_29", "jojo_ripples:hamon_spark_short_30",
+                "jojo_ripples:hamon_spark_short_31", "jojo_ripples:hamon_spark_short_32", "jojo_ripples:hamon_spark_short_33" ]
+  },
+  "hamon_healing": {
+    "subtitle": "jojo_ripples.subtitle.hamon_healing",
+	"sounds": [
+	  {
+	    "name": "jojo_ripples:hamon_early_sound",
+	    "volume": 0.2
+	  }
+	]
+  },
+  "hamon_syo_charge": {
+    "subtitle": "jojo_ripples.subtitle.hamon_syo_charge",
+    "sounds": [ "jojo_ripples:hamon_syo_charge" ]
+  },
+  "hamon_syo_punch": {
+    "subtitle": "subtitles.entity.player.attack.strong",
+    "sounds": [ "jojo_ripples:punch_heavy" ]
+  },
+  "hamon_syo_swing": {
+    "subtitle": "jojo_ripples.subtitle.stand_punch_swing",
+    "sounds": [ 
+      {
+        "name": "jojo_ripples:stand_punch_swing",
+        "type": "event",
+        "pitch" : 0.5
+      }
+    ]
+  },
+  "glider_flight": {
+    "sounds": [ "minecraft:item/elytra/elytra_loop" ]
+  },
+  "hamon_detector": {
+    "subtitle": "jojo_ripples.subtitle.hamon_concentration",
+    "sounds": [ "jojo_ripples:hamon_early_sound" ]
+  },
+  "hamon_rebuff_punch": {
+    "subtitle": "subtitles.entity.player.attack.strong",
+    "sounds": [ "jojo_ripples:punch_heavy" ]
+  },
+  "hamon_concentration": {
+    "subtitle": "jojo_ripples.subtitle.hamon_concentration",
+    "sounds": [
+      {
+        "name": "jojo_ripples:hamon_concentration",
+        "volume": 0.5
+      }
+    ]
+  },
+  "hamon_breath": {
+    "subtitle": "jojo_ripples.subtitle.hamon_breath",
+    "sounds": [ "minecraft:entity.player.breath" ]
+  },
+  "jonathan_breath": {
+    "subtitle": "jojo_ripples.subtitle.hamon_breath",
+    "sounds": [ "jojo_ripples:hamon_user/jonathan_breath" ]
+  },
+  "zeppeli_breath": {
+    "subtitle": "jojo_ripples.subtitle.hamon_breath",
+    "sounds": [ "jojo_ripples:hamon_user/zeppeli_breath" ]
+  },
+  "joseph_breath": {
+    "subtitle": "jojo_ripples.subtitle.hamon_breath",
+    "sounds": [ "jojo_ripples:hamon_user/joseph_breath" ]
+  },
+  "caesar_breath": {
+    "subtitle": "jojo_ripples.subtitle.hamon_breath",
+    "sounds": [ "jojo_ripples:hamon_user/caesar_breath" ]
+  },
+  "lisa_lisa_breath": {
+    "subtitle": "jojo_ripples.subtitle.hamon_breath",
+    "sounds": [ "jojo_ripples:hamon_user/lisa_lisa_breath" ]
+  },
+  
+  "road_roller_hit": {
+    "subtitle": "jojo_ripples.subtitle.road_roller_hit",
+    "sounds": [ "jojo_ripples:road_roller_hit", "jojo_ripples:road_roller_hit_2", "jojo_ripples:road_roller_hit_3" ]
+  },
+  "road_roller_land": {
+    "subtitle": "jojo_ripples.subtitle.road_roller_land",
+    "sounds": [ "jojo_ripples:road_roller_land" ]
+  },
+  
+  "stand_summon": {
+    "subtitle": "jojo_ripples.subtitle.stand_summon",
+    "sounds": [ "jojo_ripples:stand_summon" ]
+  },
+  "stand_unsummon": {
+    "subtitle": "jojo_ripples.subtitle.stand_unsummon",
+    "sounds": [ "jojo_ripples:stand_unsummon" ]
+  },
+  "stand_damage_guard": {
+    "subtitle": "jojo_ripples.subtitle.stand_damage_guard",
+    "sounds": [ "jojo_ripples:damage_guard" ]
+  },
+  "stand_punch_light": {
+    "subtitle": "jojo_ripples.subtitle.stand_attack_light",
+    "sounds": [ "jojo_ripples:stand_punch_light", "jojo_ripples:stand_punch_light_2", "jojo_ripples:stand_punch_light_3", "jojo_ripples:stand_punch_light_4" ]
+  },
+  "stand_punch_barrage": {
+    "subtitle": "jojo_ripples.subtitle.stand_attack_barrage",
+    "sounds": [ 
+      {
+        "name": "jojo_ripples:stand_punch_light",
+        "type": "event"
+      }
+    ]
+  },
+  "stand_punch_heavy": {
+    "subtitle": "jojo_ripples.subtitle.stand_attack_strong",
+    "sounds": [ "jojo_ripples:stand_punch_heavy" ]
+  },
+  "stand_punch_heavy_charged": {
+    "subtitle": "jojo_ripples.subtitle.stand_attack_strong",
+    "sounds": [ "jojo_ripples:stand_punch_heavy" ]
+  },
+  "stand_leap": {
+    "sounds": [ "jojo_ripples:stand_leap" ]
+  },
+  "stand_punch_swing": {
+    "subtitle": "jojo_ripples.subtitle.stand_punch_swing",
+    "sounds": [ "jojo_ripples:swing1", "jojo_ripples:swing2", "jojo_ripples:swing3", "jojo_ripples:swing4", "jojo_ripples:swing5" ]
+  },
+  "stand_punch_heavy_swing": {
+    "subtitle": "jojo_ripples.subtitle.stand_punch_swing",
+    "sounds": [ 
+      {
+        "name": "jojo_ripples:stand_punch_swing",
+        "type": "event",
+        "pitch" : 0.5
+      }
+    ]
+  },
+  "stand_punch_barrage_swing": {
+    "subtitle": "jojo_ripples.subtitle.stand_punch_swing",
+    "sounds": [ 
+      {
+        "name": "jojo_ripples:stand_punch_swing",
+        "type": "event",
+        "pitch" : 1.0
+      }
+    ]
+  },
+  "bearing_shot": {
+    "subtitle": "jojo_ripples.subtitle.shot",
+    "sounds": [ "jojo_ripples:bearing_shot", "jojo_ripples:bearing_shot_2", "jojo_ripples:bearing_shot_3", "jojo_ripples:bearing_shot_4" ]
+  },
+  "jotaro_star_finger": {
+    "sounds": [ "jojo_ripples:stand_user/jotaro_star_finger" ]
+  },
+  "star_platinum_star_finger": {
+    "sounds": [ "jojo_ripples:stand/star_platinum/star_platinum_star_finger" ]
+  },
+  "star_platinum_zoom": {
+    "sounds": [ "jojo_ripples:stand/star_platinum/star_platinum_zoom" ]
+  },
+  "star_platinum_zoom_click": {
+    "sounds": [ "jojo_ripples:stand/star_platinum/star_platinum_zoom_click" ]
+  },
+  "star_platinum_inhale": {
+    "subtitle": "jojo_ripples.subtitle.inhale",
+    "sounds": [ 
+      {
+        "name": "item/elytra/elytra_loop",
+        "pitch" : 2.0
+      }
+    ]
+  },
+  
+  "hierophant_green_tentacles": {
+    "sounds": [ "jojo:stand/hierophant_green_tentacles" ]
+  },
+  "hierophant_green_emerald_splash": {
+    "sounds": [ "jojo:stand/hierophant_green_emerald_splash", "jojo:stand/hierophant_green_emerald_splash_2", "jojo:stand/hierophant_green_emerald_splash_3" ]
+  },
+  "hierophant_green_barrier_placed": {
+    "sounds": [ "jojo:stand/hierophant_green_barrier_ripped" ]
+  },
+  "hierophant_green_barrier_ripped": {
+    "sounds": [ "jojo:stand/hierophant_green_barrier_ripped" ]
+  },
+  "hierophant_green_grapple_catch": {
+    "sounds": [ "jojo:water_splash" ]
+  },
+  
+  "crazy_diamond_fix_started": {
+    "subtitle": "jojo_ripples.subtitle.fixed",
+    "sounds": [ "jojo_ripples:stand/crazy_diamond/crazy_diamond_restoration_start" ]
+  },
+  "crazy_diamond_fix_loop": {
+    "subtitle": "jojo_ripples.subtitle.fixed",
+    "sounds": [ "jojo_ripples:stand/crazy_diamond/crazy_diamond_restoration_loop" ]
+  },
+  "crazy_diamond_fix_ended": {
+    "subtitle": "jojo_ripples.subtitle.fixed",
+    "sounds": [ "jojo_ripples:stand/crazy_diamond/crazy_diamond_restoration_over" ]
+  },
+  "crazy_diamond_bullet_shot": {
+    "subtitle": "jojo_ripples.subtitle.shot",
+    "sounds": [ "jojo_ripples:stand/crazy_diamond/crazy_diamond_bullet_shot" ]
+  },
+  "crazy_diamond_blood_cutter_shot": {
+    "subtitle": "jojo_ripples.subtitle.shot",
+    "sounds": [
+      {
+        "name": "jojo_ripples:water_splash",
+        "type": "event"
+      }
+    ]
+  },
+  
+  "gold_experience_wry": {
+    "subtitle": "jojo_ripples.subtitle.wry",
+    "sounds": [ "jojo_ripples:stand/gold_experience/gold_experience_wry", "jojo_ripples:stand/gold_experience/gold_experience_wry_2" ]
+  },
+  "gold_experience_life_start": {
+    "subtitle": "jojo_ripples.subtitle.life_created",
+    "sounds": [ "jojo_ripples:stand/gold_experience/gold_experience_life_creation" ]
+  },
+  "gold_experience_life_revert": {
+    "subtitle": "jojo_ripples.subtitle.life_reverted",
+    "sounds": [ "jojo_ripples:stand/gold_experience/gold_experience_life_revert" ]
+  },
+  "gold_experience_life_item": {
+    "subtitle": "jojo_ripples.subtitle.life_item",
+    "sounds": [ "jojo_ripples:stand/gold_experience/gold_experience_life_creation_2" ]
+  },
+  "gold_experience_heal": {
+    "subtitle": "jojo_ripples.subtitle.ge_heal",
+    "sounds": [ "jojo_ripples:stand/gold_experience/gold_experience_heal" ]
+  }
+}

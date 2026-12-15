@@ -1,0 +1,41 @@
+{
+  "targets": [
+    "swap",
+    "wave_target"
+  ],
+  "passes": [
+    {
+      "name": "jojo:time_stop_wave",
+      "intarget": "minecraft:main",
+      "outtarget": "wave_target"
+    },
+    {
+      "name": "color_convolve",
+      "intarget": "wave_target",
+      "outtarget": "swap",
+      "uniforms": [
+        {
+          "name": "Saturation",
+          "values": [ 0.2 ]
+        },
+        {
+          "name": "RedMatrix",
+          "values": [ 0.3333, 0.3333, 0.3333 ]
+        },
+        {
+          "name": "GreenMatrix",
+          "values": [ 0.3333, 0.3333, 0.3333 ]
+        },
+        {
+          "name": "BlueMatrix",
+          "values": [ 1.0, 1.0, 1.0 ]
+        }
+      ]
+    },
+    {
+      "name": "blit",
+      "intarget": "swap",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}
