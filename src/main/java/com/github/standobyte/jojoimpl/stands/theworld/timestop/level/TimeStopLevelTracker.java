@@ -66,6 +66,10 @@ public class TimeStopLevelTracker {
 		PacketDistributor.sendToPlayersInDimension(level, 
 				TimeStopInstancePacket.remove(effect.getId()));
 	}
+
+	public void onEffectWindupFinished() {
+		updateTimeStopped();
+	}
 	
 	public Collection<TimeStopEffect> getEffects() {
 		return activeEffects.values();
@@ -110,14 +114,15 @@ public class TimeStopLevelTracker {
 			blockUpdatesOnChange(tsEffects);
 		}
 	}
-	
 	protected ReuseableStream<TimeStopEffect> getInstances() {
 		return new ReuseableStream<>(activeEffects.values().stream());
 	}
 	
 	protected void updateEntityState(Entity entity, ReuseableStream<TimeStopEffect> timeStops) {
 		boolean isInTimeStopRange = timeStops.getStream().anyMatch(timeStop -> timeStop.isInRange(entity.blockPosition()));
-		boolean stoppedInTime = isInTimeStopRange && !TimeStopEffect.canEntityTickInStoppedTime(entity);
+		// Замораживаем сущность полностью только когда хотя бы один таймстоп в этой зоне завершил фазу замедления
+		boolean isFullyFrozenZone = timeStops.getStream().anyMatch(timeStop -> timeStop.isInRange(entity.blockPosition()) && !timeStop.isInWindupPhase());
+		boolean stoppedInTime = isFullyFrozenZone && !TimeStopEffect.canEntityTickInStoppedTime(entity);
 		boolean canSeeInStoppedTime = !stoppedInTime
 				|| entity instanceof LivingEntity living && TimeStopEffect.canEntitySeeInStoppedTime(living);
 		TimeStopEffect.setTimeStopState(entity, isInTimeStopRange, stoppedInTime, canSeeInStoppedTime);
