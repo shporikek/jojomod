@@ -18,18 +18,30 @@ import com.google.common.collect.EvictingQueue;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.util.Mth;
 
 //TODO tick instances of ItemPickupParticle
 @Mixin(ParticleEngine.class)
 public class ParticleManagerMixin {
 	@Shadow @Final private Map<ParticleRenderType, Queue<Particle>> particles;
 	@Shadow @Final private Queue<Particle> particlesToAdd;
+	@Unique private float jojo$particleTickAccum = 0.0F;
 
 	@Inject(method = "tick", at = @At("HEAD"), cancellable = true)
 	public void particleCancelTick(CallbackInfo ci) {
 		if (TimeStopClientState.isTimeStopped) {
-	        addParticlesInStoppedTime();
+			float scale = TimeStopClientState.timeScale;
+			if (scale > 0.05F) {
+				jojo$particleTickAccum += scale;
+				if (jojo$particleTickAccum >= 1.0F) {
+					jojo$particleTickAccum -= 1.0F;
+					return; // Пропускаем тик с замедленной частотой
+				}
+			}
+			addParticlesInStoppedTime();
 			ci.cancel();
+		} else {
+			jojo$particleTickAccum = 0.0F;
 		}
 	}
 	
@@ -57,7 +69,7 @@ public class ParticleManagerMixin {
 			remap = false, at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float particleChangePartialTick(float partialTick) {
 		if (TimeStopClientState.isTimeStopped) {
-			return 1;
+			return Mth.lerp(TimeStopClientState.timeScale, 1.0F, partialTick);
 		}
 		return partialTick;
 	}
