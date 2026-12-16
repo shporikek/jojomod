@@ -24,6 +24,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = JojoMod.MOD_ID, value = Dist.CLIENT)
 public class TimeStopClientState {
 	public static float partialTick = 1;
+	public static float timeScale = 1.0F;
 	public static boolean isTimeStopped;
 	public static boolean isCameraEntityFrozen;
 	public static boolean canSeeInStoppedTime;
@@ -88,6 +89,10 @@ public class TimeStopClientState {
 		isTimeStopped = entity != null && TimeStopEffect.getIsInsideTimeStop(entity);
 		isCameraEntityFrozen = isTimeStopped && TimeStopEffect.getIsFrozenInTime(entity);
 		canSeeInStoppedTime = isTimeStopped && TimeStopEffect.getCanSeeInTimeStopVar(entity);
+
+		if (!isTimeStopped) {
+			timeScale = 1.0F;
+		}
 
 		if (levelTimeStops.dimension != null) {
 			ResourceKey<Level> curDimension = mc.level != null ? mc.level.dimension() : null;
