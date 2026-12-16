@@ -42,11 +42,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 // FIXME time stop in NBT
-/*
- * - don't save this effect if the player logs out in multiplayer (only keep in singleplayer)
- * - when loading the effect from NBT in singleplayer, no entities have been loaded yet, 
- *   so TimeStopLevelTracker#add does nothing - defer the call somehow
- */
 public class TimeStopEffect extends StandEffectInstance implements TimeStopInstance {
 	@Nullable public AbilityId timeStopAbility;
 	public boolean playedFX = false;
@@ -73,6 +68,15 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	
 	public static final int TIME_RESUME_SOUND_TICKS = 10;
 	public static final int TIME_RESUME_VOICELINE_TICKS = 30;
+
+	public int getWindupTicks() {
+		// Фаза вязкого замедления: ~25% от общей длительности, от 6 до 24 тиков (0.3–1.2 сек)
+		return Math.max(6, Math.min(24, duration / 4));
+	}
+
+	public boolean isInWindupPhase() {
+		return tsTicks < getWindupTicks();
+	}
 
 	@Override
 	protected void start() {
@@ -101,6 +105,26 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	protected void tick() {
 		tsTicks++;
 		if (!level.isClientSide()) {
+			int windup = getWindupTicks();
+			if (tsTicks < windup) {
+				// Плавное замедление движения всех сущностей в зоне таймстопа до полной остановки
+				float progress = (float) tsTicks / (float) windup;
+				double slowFactor = Math.max(0.05, Math.pow(1.0 - progress, 2.0));
+				for (Entity target : ((ServerLevel) level).getAllEntities()) {
+					if (isInRange(target.blockPosition()) && !canEntityTickInStoppedTime(target)) {
+						Vec3 vel = target.getDeltaMovement();
+						target.setDeltaMovement(vel.x * slowFactor, vel.y * slowFactor, vel.z * slowFactor);
+						target.hurtMarked = true;
+					}
+				}
+			} else if (tsTicks == windup) {
+				// Конец фазы замедления -> полная остановка времени
+				TimeStopLevelTracker tracker = TimeStopLevelTracker.get(level);
+				if (tracker != null) {
+					tracker.onEffectWindupFinished();
+				}
+			}
+
 			if (tsTicks >= duration) {
 				this.remove();
 				return;
@@ -110,7 +134,6 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 			}
 		}
 	}
-	
 	public void doTimeResumeFX() {
 		if (!playedResumeFX) {
 			ReuseableStream<TimeStopEffect> otherEffects = new ReuseableStream<>(
@@ -128,6 +151,7 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 			playedResumeFX = true;
 		}
 	}
+	
 	public TimeStopVFXPacket shaderPacket(TimeStopVFXState state) {
 		LivingEntity user = getStandUser();
 		StandPower userPower = getUserPower();
@@ -182,7 +206,7 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	public static final Codec<ChunkPos> FUCK_MY_LIFE = Codec.INT_STREAM.<ChunkPos>comapFlatMap(
 			intStream -> Util.fixedSize(intStream, 2).map(arr -> new ChunkPos(arr[0], arr[1])),
 			chunkPos -> IntStream.of(chunkPos.x, chunkPos.z))
-			.stable() /* unlike my mental state */;
+			.stable();
 
 	
 	@Override
