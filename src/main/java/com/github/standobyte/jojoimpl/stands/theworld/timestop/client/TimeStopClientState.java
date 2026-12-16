@@ -1,108 +1,95 @@
-package com.github.standobyte.jojoimpl.stands.theworld.timestop.client;
+package com.github.standobyte.jojo.mixin.stand.theworld.timestop.client;
 
-import java.lang.reflect.Method;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.github.standobyte.jojo.core.JojoMod;
-import com.github.standobyte.jojoimpl.stands.theworld.timestop.TimeStopEffect;
-import com.github.standobyte.jojoimpl.stands.theworld.timestop.level.TimeStopClientLevelTracker;
+import com.github.standobyte.jojoimpl.stands.theworld.timestop.client.TimeStopClientState;
+import com.github.standobyte.jojoimpl.stands.theworld.timestop.client.TimeStopShader;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.TerrainParticle;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-@EventBusSubscriber(modid = JojoMod.MOD_ID, value = Dist.CLIENT)
-public class TimeStopClientState {
-	public static float partialTick = 1;
-	public static boolean isTimeStopped;
-	public static boolean isCameraEntityFrozen;
-	public static boolean canSeeInStoppedTime;
-	public static TimeStopClientLevelTracker levelTimeStops = new TimeStopClientLevelTracker();
+@Mixin(LevelRenderer.class)
+public class LevelRendererPartialTickMixin {
 
-	private static final Map<Class<?>, Method> GET_USER_METHOD_CACHE = new ConcurrentHashMap<>();
+	@Shadow @Final private EntityRenderDispatcher entityRenderDispatcher;
+	@Unique private boolean jojo$renderingMask = false;
+	@Unique private static final MultiBufferSource.BufferSource jojo$maskBufferSource = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
 
-	public static boolean isEntityFrozen(Entity entity) {
-		return TimeStopEffect.getIsFrozenInTime(entity);
+	@ModifyVariable(method = "renderSnowAndRain", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	private float weatherChangePartialTick(float partialTick) {
+		if (TimeStopClientState.isTimeStopped) {
+			return 1;
+		}
+		return partialTick;
 	}
 
-	public static boolean shouldRenderInColorMask(Entity entity) {
-		if (entity == null || TimeStopEffect.getIsFrozenInTime(entity)) {
-			return false;
+	@ModifyVariable(method = "renderClouds", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	private float cloudsChangePartialTick(float partialTick) {
+		if (TimeStopClientState.isTimeStopped) {
+			return 1;
 		}
-
-		// 1. Сущность сама способна видеть и действовать в таймстопе (владелец таймстопа или другой юзер с резистом)
-		if (TimeStopEffect.getCanSeeInTimeStopVar(entity)) {
-			return entity instanceof LivingEntity;
-		}
-
-		// 2. Сущность является стендом, принадлежащим незамороженному владельцу таймстопа
-		Entity owner = getStandOwner(entity);
-		if (owner != null && !TimeStopEffect.getIsFrozenInTime(owner) && TimeStopEffect.getCanSeeInTimeStopVar(owner)) {
-			// Отсекаем снаряды, ножи и временные сущности эффектов удара — оставляем только сам стенд
-			return entity instanceof LivingEntity;
-		}
-
-		return false;
+		return partialTick;
 	}
 
-	private static Entity getStandOwner(Entity entity) {
-		Class<?> entityClass = entity.getClass();
-		Method cachedMethod = GET_USER_METHOD_CACHE.computeIfAbsent(entityClass, cls -> {
-			Class<?> current = cls;
-			while (current != null && current != Object.class) {
-				try {
-					Method m = current.getDeclaredMethod("getUser");
-					m.setAccessible(true);
-					return m;
-				} catch (NoSuchMethodException ignored) {
-				}
-				current = current.getSuperclass();
-			}
-			return null;
-		});
-
-		if (cachedMethod != null) {
-			try {
-				Object result = cachedMethod.invoke(entity);
-				if (result instanceof Entity user) {
-					return user;
-				}
-			} catch (Exception ignored) {
-			}
-		}
-		return null;
-	}
-
-	@SubscribeEvent(priority = EventPriority.HIGHEST)
-	public static void tick(ClientTickEvent.Pre event) {
-		Minecraft mc = Minecraft.getInstance();
-		Entity entity = mc.cameraEntity;
-		if (entity == null) entity = mc.player;
-		isTimeStopped = entity != null && TimeStopEffect.getIsInsideTimeStop(entity);
-		isCameraEntityFrozen = isTimeStopped && TimeStopEffect.getIsFrozenInTime(entity);
-		canSeeInStoppedTime = isTimeStopped && TimeStopEffect.getCanSeeInTimeStopVar(entity);
-
-		if (levelTimeStops.dimension != null) {
-			ResourceKey<Level> curDimension = mc.level != null ? mc.level.dimension() : null;
-			if (curDimension == null || curDimension != levelTimeStops.dimension) {
-				levelTimeStops.clear();
-			}
+	@Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+	public void cancelTickCountIncrement(CallbackInfo ci) {
+		if (TimeStopClientState.isTimeStopped) {
+			ci.cancel();
 		}
 	}
 
-	public static boolean addParticleInStoppedTime(Particle particle) {
-		Class<?> particleClass = particle.getClass();
-		return particleClass == TerrainParticle.class;
+	@ModifyVariable(method = "renderEntity", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	public float partialTick(float partialTick, 
+			Entity entity, double camX, double camY, double camZ, 
+			float partialTick_, PoseStack poseStack, MultiBufferSource bufferSource) {
+		if (TimeStopClientState.isEntityFrozen(entity)) {
+			return TimeStopClientState.partialTick;
+		}
+		return partialTick;
 	}
 
+	@Inject(method = "renderEntity", at = @At("TAIL"))
+	private void captureUnfrozenEntityMask(Entity entity, double camX, double camY, double camZ,
+			float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, CallbackInfo ci) {
+		if (jojo$renderingMask || !TimeStopClientState.isTimeStopped) return;
+		if (!TimeStopClientState.shouldRenderInColorMask(entity)) return;
+
+		jojo$renderingMask = true;
+		try {
+			Minecraft mc = Minecraft.getInstance();
+			RenderTarget mainTarget = mc.getMainRenderTarget();
+			RenderTarget maskTarget = TimeStopShader.getOrCreateMaskTarget();
+
+			maskTarget.copyDepthFrom(mainTarget);
+			maskTarget.bindWrite(false);
+
+			double x = Mth.lerp(partialTick, entity.xOld, entity.getX()) - camX;
+			double y = Mth.lerp(partialTick, entity.yOld, entity.getY()) - camY;
+			double z = Mth.lerp(partialTick, entity.zOld, entity.getZ()) - camZ;
+			float yaw = Mth.lerp(partialTick, entity.yRotO, entity.getYRot());
+
+			int light = entityRenderDispatcher.getPackedLightCoords(entity, partialTick);
+			entityRenderDispatcher.render(entity, x, y, z, yaw, partialTick, poseStack, jojo$maskBufferSource, light);
+			jojo$maskBufferSource.endBatch();
+
+			TimeStopShader.markMaskDirty();
+			mainTarget.bindWrite(false);
+		} finally {
+			jojo$renderingMask = false;
+		}
+	}
 }
