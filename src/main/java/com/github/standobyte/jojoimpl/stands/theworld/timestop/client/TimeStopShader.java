@@ -158,7 +158,7 @@ public class TimeStopShader extends RotpShader {
         if (source instanceof LivingEntity living && mc.level != null) {
             List<? extends Entity> nearbyStands = mc.level.getEntitiesOfClass(
                     Entity.class,
-                    living.getBoundingBox().inflate(64.0),
+                    living.getBoundingBox().inflate(128.0),
                     entity -> entity != living
                             && entity.isAlive()
                             && getStandUser(entity) == living
@@ -170,6 +170,20 @@ public class TimeStopShader extends RotpShader {
         return source;
     }
     private Vec2 getScreenOrigin(Minecraft mc, float partialTick) {
+        if (mc.options.getCameraType().isFirstPerson() && mc.cameraEntity != null) {
+            int camId = mc.cameraEntity.getId();
+            if (camId == sourceEntityId) {
+                return new Vec2(0.5F, 0.5F);
+            }
+            if (mc.level != null && sourceEntityId >= 0) {
+                Entity source = mc.level.getEntity(sourceEntityId);
+                Entity resolved = source != null ? resolveStandOrUser(mc, source) : null;
+                if (resolved != null && camId == resolved.getId()) {
+                    return new Vec2(0.5F, 0.5F);
+                }
+            }
+        }
+
         Entity targetEntity = null;
         if (mc.level != null && sourceEntityId >= 0) {
             Entity source = mc.level.getEntity(sourceEntityId);
@@ -178,16 +192,9 @@ public class TimeStopShader extends RotpShader {
             }
         }
 
-        if (mc.options.getCameraType().isFirstPerson() && mc.cameraEntity != null) {
-            int camId = mc.cameraEntity.getId();
-            if (camId == sourceEntityId || (targetEntity != null && camId == targetEntity.getId())) {
-                return new Vec2(0.5F, 0.5F);
-            }
-        }
-
         Vec3 worldPos = sourcePosition;
         if (targetEntity != null) {
-            worldPos = targetEntity.getPosition(partialTick).add(0.0, targetEntity.getBbHeight() * 0.5, 0.0);
+            worldPos = targetEntity.getEyePosition(partialTick);
         }
 
         Camera camera = mc.gameRenderer.getMainCamera();
