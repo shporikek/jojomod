@@ -99,6 +99,7 @@ public class TimeStopShader extends RotpShader {
             this.fadeOutTicks = -1.0F;
             if (restartWave) {
                 this.sawTimeStopActive = false;
+                TimeStopClientState.timeScale = 1.0F;
             }
             Minecraft mc = Minecraft.getInstance();
             postChain.resize(mc.getWindow().getWidth(), mc.getWindow().getHeight());
@@ -139,6 +140,7 @@ public class TimeStopShader extends RotpShader {
         fadeOutTicks = -1.0F;
         currentWaveLength = BASE_WAVE_TICKS;
         currentFadeOutLength = BASE_FADE_OUT_TICKS;
+        TimeStopClientState.timeScale = 1.0F;
         sawTimeStopActive = false;
         sourceEntityId = -1;
         sourcePosition = null;
@@ -285,6 +287,19 @@ public class TimeStopShader extends RotpShader {
             }
             if (fadeOutTicks > 0.0F) {
                 fadeOutTicks = Math.max(0.0F, fadeOutTicks - deltaTicks);
+            }
+
+            // Плавное замедление мира (1.0 -> 0.0) в течение фазы раскрытия радужной волны (первые 55% эффекта)
+            if (rainbowWaveTicks >= 0.0F && currentWaveLength > 0.0F) {
+                float freezePoint = currentWaveLength * 0.55F;
+                if (rainbowWaveTicks < freezePoint) {
+                    float p = rainbowWaveTicks / freezePoint;
+                    TimeStopClientState.timeScale = (float) Math.pow(1.0F - p, 2.0);
+                } else {
+                    TimeStopClientState.timeScale = 0.0F;
+                }
+            } else {
+                TimeStopClientState.timeScale = 0.0F;
             }
 
             Vec2 origin = getScreenOrigin(mc, partialTick);
