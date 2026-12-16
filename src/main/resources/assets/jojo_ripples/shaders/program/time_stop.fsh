@@ -71,12 +71,12 @@ void main() {
             vec2 texCoordCorr = texCoord * sizeCorr;
             vec2 centerCoord = CenterScreenCoord * sizeCorr;
 
-            // Множитель 1.85 гарантирует, что радужная кромка сферы полностью уйдёт за углы экрана,
-            // даже когда от 3-го лица голова стенда смещена в сторону от центра экрана
-            float maxRadius = max(
+            // Максимальное расстояние до самого дальнего угла экрана
+            float screenCornerDist = max(
                 max(distance(centerCoord, vec2(0.0, 0.0)), distance(centerCoord, vec2(sizeCorr.x, 0.0))),
                 max(distance(centerCoord, vec2(0.0, sizeCorr.y)), distance(centerCoord, sizeCorr))
-            ) * 1.85;
+            );
+            float maxRadius = screenCornerDist * 1.85;
 
             float effectRadiusWorld;
             bool isExpanding = false;
@@ -101,6 +101,16 @@ void main() {
             float expandFlash = exp(-pow((TSEffectTiming - 0.28) * 22.0, 2.0)) * 0.55;
             float collapseFlash = exp(-pow((TSEffectTiming - 0.78) * 25.0, 2.0)) * 0.45;
             float flashIntensity = expandFlash + collapseFlash;
+
+            // То самое одиночное радужное кольцо, которое появляется следом за волной 
+            // и полностью уходит за самые дальние углы экрана (до 1.45 * screenCornerDist)
+            float ringProgress = clamp((TSEffectTiming - 0.04) / 0.48, 0.0, 1.0);
+            float shockRingRadius = screenCornerDist * 1.45 * (1.0 - pow(1.0 - ringProgress, 1.6));
+            float ringThickness = 0.022;
+            float shockRing = exp(-pow((distFromCenter - shockRingRadius) / ringThickness, 2.0));
+            // Кольцо активно, пока идёт его расширение за пределы экрана
+            float ringActive = step(0.04, TSEffectTiming) * (1.0 - smoothstep(0.45, 0.54, TSEffectTiming));
+            shockRing *= ringActive;
 
             if (distFromCenter < effectRadiusWorld) {
                 float edgeRatio = distFromCenter / max(effectRadiusWorld, 0.0001);
@@ -136,6 +146,8 @@ void main() {
                 vec3 rainbow = animeRainbow(edgeRatio * 3.0 - TSTicks * 0.08);
 
                 invertedColor = mix(invertedColor, rainbow, broadRim * 0.65);
+                // Добавляем уходящее за экран кольцо
+                invertedColor += animeRainbow(distFromCenter * 4.0 - TSTicks * 0.08) * shockRing * 0.55;
                 invertedColor = mix(invertedColor, vec3(0.75, 0.95, 1.0), sharpEdge * 0.85);
                 invertedColor += vec3(0.85, 0.95, 1.0) * flashIntensity;
 
@@ -158,6 +170,7 @@ void main() {
                     baseOut = mix(warpedRgb, warpedRgb + outerRainbow * 0.55, outerBand);
                 }
 
+                baseOut += animeRainbow(distFromCenter * 4.0 - TSTicks * 0.08) * shockRing * 0.55;
                 baseOut += vec3(0.85, 0.95, 1.0) * flashIntensity;
                 fragColor = vec4(baseOut, 1.0);
             }
