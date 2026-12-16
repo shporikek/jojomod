@@ -1,4 +1,3 @@
-
 package com.github.standobyte.jojoimpl.stands.theworld.timestop.client;
 
 import java.lang.reflect.Method;
@@ -126,6 +125,7 @@ public class TimeStopShader extends RotpShader {
             maskHasData = false;
         }
     }
+
     @SuppressWarnings("rawtypes")
     private Entity getStandUser(Entity entity) {
         if (entity == null) {
@@ -169,7 +169,6 @@ public class TimeStopShader extends RotpShader {
         }
         return source;
     }
-
     private Vec2 getScreenOrigin(Minecraft mc, float partialTick) {
         Entity targetEntity = null;
         if (mc.level != null && sourceEntityId >= 0) {
@@ -222,7 +221,7 @@ public class TimeStopShader extends RotpShader {
 
     @SubscribeEvent
     public void onRenderFramePre(RenderFrameEvent.Pre event) {
-        if (maskHasData && unfrozenMaskTarget != null) {
+        if (unfrozenMaskTarget != null && (maskHasData || TimeStopClientState.isTimeStopped || glslShaderChain != null)) {
             unfrozenMaskTarget.clear(Minecraft.ON_OSX);
             Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
             maskHasData = false;
