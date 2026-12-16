@@ -51,10 +51,9 @@ vec3 applyTimeStopMask(vec3 rgb, float maskAlpha) {
     return mix(desaturate(rgb), rgb, maskWeight);
 }
 
-// Яркий аниме-спектр (переливы жёлтого, розового, бирюзового и фиолетового)
 vec3 animeRainbow(float phase) {
     vec3 col = 0.55 + 0.45 * cos(6.28318 * (phase + vec3(0.0, 0.33, 0.67)));
-    return pow(col, vec3(0.85)); // делаем цвета сочнее
+    return pow(col, vec3(0.85));
 }
 
 void main() {
@@ -81,7 +80,6 @@ void main() {
             bool isExpanding = false;
             bool isCollapsing = false;
 
-            // Делаем фазы раскрытия (0..0.28) и схлопывания (0.78..1.0) более выразительными и читаемыми
             if (TSEffectTiming < 0.28) {
                 float p = TSEffectTiming / 0.28;
                 effectRadiusWorld = maxRadius * (1.0 - pow(1.0 - p, 2.0));
@@ -98,7 +96,6 @@ void main() {
 
             float distFromCenter = distance(texCoordCorr, centerCoord);
 
-            // Мощная вспышка света в момент пика раскрытия (0.28) и перед схлопыванием (0.78)
             float expandFlash = exp(-pow((TSEffectTiming - 0.28) * 22.0, 2.0)) * 0.55;
             float collapseFlash = exp(-pow((TSEffectTiming - 0.78) * 25.0, 2.0)) * 0.45;
             float flashIntensity = expandFlash + collapseFlash;
@@ -106,7 +103,6 @@ void main() {
             if (distFromCenter < effectRadiusWorld) {
                 float edgeRatio = distFromCenter / max(effectRadiusWorld, 0.0001);
 
-                // Динамическая тряска экрана при ударе баса
                 float shakeEnv = isExpanding ? 1.5 : (isCollapsing ? 1.3 : (1.0 - TSEffectTiming * 0.6));
                 float shakeStrength = 0.014 * shakeEnv;
                 vec2 shakeOffset = vec2(
@@ -114,7 +110,6 @@ void main() {
                     cos(TSTicks * 4.1) * sin(TSTicks * 2.1)
                 ) * shakeStrength;
 
-                // Сильное пространственное искажение (линза + концентрические кольца ударной волны)
                 float distortionAmount = 0.52;
                 float ringWave1 = sin(distFromCenter * 48.0 - TSTicks * 2.2) * 0.032 * (1.0 - edgeRatio * 0.5);
                 float ringWave2 = sin(distFromCenter * 95.0 - TSTicks * 4.0) * 0.015 * smoothstep(0.2, 0.98, edgeRatio);
@@ -123,7 +118,6 @@ void main() {
 
                 vec2 baseCoord = CenterScreenCoord + (texCoordCorr - centerCoord) * f / sizeCorr + shakeOffset;
 
-                // Мощная хроматическая аберрация (радужное расслоение RGB к краю сферы)
                 vec2 dirFromCenter = normalize(texCoord - CenterScreenCoord + vec2(0.0001));
                 float chromaShift = 0.008 + pow(edgeRatio, 1.6) * 0.028;
 
@@ -132,16 +126,13 @@ void main() {
                 float b = texture(DiffuseSampler, clamp(baseCoord - dirFromCenter * chromaShift, 0.001, 0.999)).b;
                 vec3 rgbNew = vec3(r, g, b);
 
-                // Контрастная инверсия цветов внутри сферы
                 vec3 invertedColor = 1.0 - rgbNew;
                 invertedColor = clamp((invertedColor - 0.5) * 1.25 + 0.5, 0.0, 1.0);
 
-                // Широкая радужная спектральная кайма по краю сферы (как в JoJo Part 3/6)
                 float broadRim = smoothstep(0.68, 0.99, edgeRatio);
                 float sharpEdge = smoothstep(0.92, 1.0, edgeRatio);
                 vec3 rainbow = animeRainbow(edgeRatio * 3.0 - TSTicks * 0.08);
 
-                // Яркие ударные кольца внутри сферы
                 float shockRing1 = smoothstep(0.55, 0.60, edgeRatio) * (1.0 - smoothstep(0.60, 0.65, edgeRatio));
                 float shockRing2 = smoothstep(0.80, 0.84, edgeRatio) * (1.0 - smoothstep(0.84, 0.88, edgeRatio));
 
@@ -149,13 +140,11 @@ void main() {
                 invertedColor += rainbow * (shockRing1 * 0.35 + shockRing2 * 0.45);
                 invertedColor = mix(invertedColor, vec3(0.75, 0.95, 1.0), sharpEdge * 0.85);
 
-                // Вспышка при замирании
                 invertedColor += vec3(0.85, 0.95, 1.0) * flashIntensity;
 
                 fragColor = vec4(invertedColor, 1.0);
             }
             else {
-                // Внешняя ударная волна перед фронтом сферы (преломление и радужный ореол снаружи)
                 float outerDist = distFromCenter - effectRadiusWorld;
                 float outerBand = exp(-pow(outerDist * 28.0, 2.0)) * ((isExpanding || isCollapsing) ? 1.0 : 0.35);
 
