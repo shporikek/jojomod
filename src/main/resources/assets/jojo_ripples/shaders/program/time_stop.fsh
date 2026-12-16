@@ -56,29 +56,6 @@ vec3 animeRainbow(float phase) {
     return pow(col, vec3(0.85));
 }
 
-// Дополнительные ударные кольца, которые уходят далеко за пределы экрана
-vec3 calcOutgoingRings(float distFromCenter, float maxRadius, float timing, float ticks) {
-    // 3 импульсных кольца с небольшой задержкой друг за другом, улетающие за пределы экрана (до 1.65 * maxRadius)
-    float ringSpeed = maxRadius * 3.6;
-    float r1 = timing * ringSpeed;
-    float r2 = max(0.0, timing - 0.06) * ringSpeed;
-    float r3 = max(0.0, timing - 0.13) * ringSpeed;
-
-    float ringWidth = 0.018;
-    float w1 = exp(-pow((distFromCenter - r1) / ringWidth, 2.0)) * step(0.001, r1);
-    float w2 = exp(-pow((distFromCenter - r2) / ringWidth, 2.0)) * step(0.001, r2);
-    float w3 = exp(-pow((distFromCenter - r3) / ringWidth, 2.0)) * step(0.001, r3);
-
-    // Затухание только после того, как кольцо уже вышло за границы экрана
-    float fade1 = 1.0 - smoothstep(maxRadius * 0.95, maxRadius * 1.55, r1);
-    float fade2 = 1.0 - smoothstep(maxRadius * 0.95, maxRadius * 1.55, r2);
-    float fade3 = 1.0 - smoothstep(maxRadius * 0.95, maxRadius * 1.55, r3);
-
-    float totalRing = w1 * fade1 * 0.50 + w2 * fade2 * 0.40 + w3 * fade3 * 0.30;
-    vec3 ringColor = animeRainbow(distFromCenter * 4.5 - ticks * 0.09);
-    return ringColor * totalRing;
-}
-
 void main() {
     vec3 rgb = texture(DiffuseSampler, texCoord).rgb;
     float maskAlpha = texture(MaskSampler, texCoord).a;
@@ -94,10 +71,12 @@ void main() {
             vec2 texCoordCorr = texCoord * sizeCorr;
             vec2 centerCoord = CenterScreenCoord * sizeCorr;
 
+            // Множитель 1.85 гарантирует, что радужная кромка сферы полностью уйдёт за углы экрана,
+            // даже когда от 3-го лица голова стенда смещена в сторону от центра экрана
             float maxRadius = max(
                 max(distance(centerCoord, vec2(0.0, 0.0)), distance(centerCoord, vec2(sizeCorr.x, 0.0))),
                 max(distance(centerCoord, vec2(0.0, sizeCorr.y)), distance(centerCoord, sizeCorr))
-            ) * 1.40;
+            ) * 1.85;
 
             float effectRadiusWorld;
             bool isExpanding = false;
@@ -122,9 +101,6 @@ void main() {
             float expandFlash = exp(-pow((TSEffectTiming - 0.28) * 22.0, 2.0)) * 0.55;
             float collapseFlash = exp(-pow((TSEffectTiming - 0.78) * 25.0, 2.0)) * 0.45;
             float flashIntensity = expandFlash + collapseFlash;
-
-            // Считаем улетающие за экран кольца один раз для всей сцены (и внутри, и снаружи сферы)
-            vec3 outgoingRings = calcOutgoingRings(distFromCenter, maxRadius, TSEffectTiming, TSTicks);
 
             if (distFromCenter < effectRadiusWorld) {
                 float edgeRatio = distFromCenter / max(effectRadiusWorld, 0.0001);
@@ -160,9 +136,7 @@ void main() {
                 vec3 rainbow = animeRainbow(edgeRatio * 3.0 - TSTicks * 0.08);
 
                 invertedColor = mix(invertedColor, rainbow, broadRim * 0.65);
-                invertedColor += outgoingRings;
                 invertedColor = mix(invertedColor, vec3(0.75, 0.95, 1.0), sharpEdge * 0.85);
-
                 invertedColor += vec3(0.85, 0.95, 1.0) * flashIntensity;
 
                 fragColor = vec4(invertedColor, 1.0);
@@ -184,7 +158,6 @@ void main() {
                     baseOut = mix(warpedRgb, warpedRgb + outerRainbow * 0.55, outerBand);
                 }
 
-                baseOut += outgoingRings;
                 baseOut += vec3(0.85, 0.95, 1.0) * flashIntensity;
                 fragColor = vec4(baseOut, 1.0);
             }
