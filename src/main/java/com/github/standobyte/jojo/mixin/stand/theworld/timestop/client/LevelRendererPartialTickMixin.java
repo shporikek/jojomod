@@ -32,7 +32,7 @@ public class LevelRendererPartialTickMixin {
 	@ModifyVariable(method = "renderSnowAndRain", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float weatherChangePartialTick(float partialTick) {
 		if (TimeStopClientState.isTimeStopped) {
-			return 1;
+			return Mth.lerp(TimeStopClientState.timeScale, 1.0F, partialTick);
 		}
 		return partialTick;
 	}
@@ -40,14 +40,14 @@ public class LevelRendererPartialTickMixin {
 	@ModifyVariable(method = "renderClouds", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float cloudsChangePartialTick(float partialTick) {
 		if (TimeStopClientState.isTimeStopped) {
-			return 1;
+			return Mth.lerp(TimeStopClientState.timeScale, 1.0F, partialTick);
 		}
 		return partialTick;
 	}
 
 	@Inject(method = "tick", at = @At("HEAD"), cancellable = true)
 	public void cancelTickCountIncrement(CallbackInfo ci) {
-		if (TimeStopClientState.isTimeStopped) {
+		if (TimeStopClientState.isTimeStopped && TimeStopClientState.timeScale <= 0.05F) {
 			ci.cancel();
 		}
 	}
@@ -58,6 +58,10 @@ public class LevelRendererPartialTickMixin {
 			float partialTick_, PoseStack poseStack, MultiBufferSource bufferSource) {
 		if (TimeStopClientState.isEntityFrozen(entity)) {
 			return TimeStopClientState.partialTick;
+		}
+		// В фазе замедления плавно тормозим анимации остальных сущностей до полной остановки
+		if (TimeStopClientState.isTimeStopped && !TimeStopClientState.shouldRenderInColorMask(entity)) {
+			return partialTick * TimeStopClientState.timeScale;
 		}
 		return partialTick;
 	}
@@ -93,4 +97,3 @@ public class LevelRendererPartialTickMixin {
 		}
 	}
 }
-
