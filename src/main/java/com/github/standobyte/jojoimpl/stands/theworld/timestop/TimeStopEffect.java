@@ -50,6 +50,7 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	public float cooldownMultiplier = 3;
 	public ChunkPos initialPos;
 	public int tsTicks = 0;
+	public int windupTicks = 0;
 
 	public TimeStopEffect(EntityCustomEffectType<?> effectType) {
 		super(effectType);
@@ -70,13 +71,12 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	public static final int TIME_RESUME_VOICELINE_TICKS = 30;
 
 	public int getWindupTicks() {
-		// Фаза замедления: 23 тика (~1.15 сек, совпадает с моментом замирания волны),
-		// но не больше половины общей длительности способности
-		return Math.min(23, Math.max(4, duration / 2));
+		// Длительность фазы волны и замедления (23 тика ~ 1.15 сек, совпадает с моментом замирания волны)
+		return 23;
 	}
 
 	public boolean isInWindupPhase() {
-		return tsTicks < getWindupTicks();
+		return windupTicks < getWindupTicks();
 	}
 
 	@Override
@@ -104,14 +104,12 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 
 	@Override
 	protected void tick() {
-		tsTicks++;
-		if (!level.isClientSide()) {
-			int windup = getWindupTicks();
-			// Прибавляем время разгона волны, чтобы после её завершения оставались честные 100% заявленного duration
-			int totalDuration = duration + windup;
-
-			if (tsTicks < windup) {
-				float progress = (float) tsTicks / (float) windup;
+		int windup = getWindupTicks();
+		if (windupTicks < windup) {
+			windupTicks++;
+			if (!level.isClientSide()) {
+				// Во время волны мир замедляется, но отсчёт секунд самого таймстопа (tsTicks) ещё не начался
+				float progress = (float) windupTicks / (float) windup;
 				double slowFactor = Math.max(0.05, Math.pow(1.0 - progress, 2.0));
 				for (Entity target : ((ServerLevel) level).getAllEntities()) {
 					if (isInRange(target.blockPosition()) && !canEntityTickInStoppedTime(target)) {
@@ -120,18 +118,26 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 						target.hurtMarked = true;
 					}
 				}
-			} else if (tsTicks == windup) {
-				TimeStopLevelTracker tracker = TimeStopLevelTracker.get(level);
-				if (tracker != null) {
-					tracker.onEffectWindupFinished();
+
+				if (windupTicks == windup) {
+					// Волна завершилась — окончательно замораживаем мир и начинаем отсчёт секунд таймстопа
+					TimeStopLevelTracker tracker = TimeStopLevelTracker.get(level);
+					if (tracker != null) {
+						tracker.onEffectWindupFinished();
+					}
 				}
 			}
+			return;
+		}
 
-			if (tsTicks >= totalDuration) {
+		// Отсчёт заявленных секунд таймстопа начинается строго после завершения волны
+		tsTicks++;
+		if (!level.isClientSide()) {
+			if (tsTicks >= duration) {
 				this.remove();
 				return;
 			}
-			if (tsTicks == totalDuration - TIME_RESUME_SOUND_TICKS) {
+			if (tsTicks == duration - TIME_RESUME_SOUND_TICKS) {
 				doTimeResumeFX();
 			}
 		}
@@ -174,8 +180,8 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 			levelTracker.remove(this);
 			
 			if (timeStopAbility != null) {
-				// Вычитаем фазу разгона из tickCount, чтобы кулдаун считался только от фактического времени заморозки
-				int effectiveTicks = Math.max(1, tickCount - getWindupTicks());
+				// Кулдаун считается только от фактически прошедшего времени самой остановки мира (tsTicks)
+				int effectiveTicks = Math.max(1, tsTicks);
 				int cooldown = (int) (effectiveTicks * cooldownMultiplier);
 				AbilityCooldownTracker.setCooldown(getStandUser(), timeStopAbility, cooldown);
 			}
@@ -217,18 +223,21 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	public void writeAdditionalPacketData(FriendlyByteBuf buf, boolean sendingToUser) {
 		super.writeAdditionalPacketData(buf, sendingToUser);
 		buf.writeVarInt(tsTicks);
+		buf.writeVarInt(windupTicks);
 	}
 
 	@Override
 	public void readAdditionalPacketData(FriendlyByteBuf buf, boolean clientIsUser) {
 		super.readAdditionalPacketData(buf, clientIsUser);
 		tsTicks = buf.readVarInt();
+		windupTicks = buf.readVarInt();
 	}
 	
 	@Override
 	protected void writeAdditionalSaveData(CompoundTag nbt) {
 		super.writeAdditionalSaveData(nbt);
 		nbt.putInt("TSTicks", tsTicks);
+		nbt.putInt("WindupTicks", windupTicks);
 		nbt.putInt("Duration", duration);
 		nbt.putFloat("CooldownMult", cooldownMultiplier);
 		nbt.putBoolean("PlayedFX", playedFX);
@@ -243,6 +252,7 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	protected void readAdditionalSaveData(CompoundTag nbt) {
 		super.readAdditionalSaveData(nbt);
 		tsTicks = nbt.getInt("TSTicks");
+		windupTicks = nbt.getInt("WindupTicks");
 		duration = nbt.getInt("Duration");
 		cooldownMultiplier = nbt.getFloat("CooldownMult");
 		playedFX = nbt.getBoolean("PlayedFX");
