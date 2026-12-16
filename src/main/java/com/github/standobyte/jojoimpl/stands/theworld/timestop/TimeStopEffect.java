@@ -128,7 +128,6 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 			playedResumeFX = true;
 		}
 	}
-	
 	public TimeStopVFXPacket shaderPacket(TimeStopVFXState state) {
 		LivingEntity user = getStandUser();
 		StandPower userPower = getUserPower();
@@ -139,7 +138,7 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 		Optional<Vec3> pos = user != null ? Optional.of(user.position()) : Optional.empty();
 		int userId = user != null ? user.getId() : -1;
 		
-		return new TimeStopVFXPacket(standId, selectedSkin, pos, userId, state);
+		return new TimeStopVFXPacket(standId, selectedSkin, pos, userId, duration, state);
 	}
 
 	@Override
@@ -178,19 +177,8 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	
 	public static boolean canEntitySeeInStoppedTime(LivingEntity entity) {
 		return true;
-//		StandPower standPower = StandPower.get(entity);
-//		if (standPower != null) {
-//			var unlockedSkills = standPower.getCurTypeData();
-//			if (unlockedSkills.isSkillUnlocked("time_stop")) {
-//				return true;
-//			}
-//		}
-//		return false;
 	}
 
-
-
-	// copypasted from the BlockPos codec
 	public static final Codec<ChunkPos> FUCK_MY_LIFE = Codec.INT_STREAM.<ChunkPos>comapFlatMap(
 			intStream -> Util.fixedSize(intStream, 2).map(arr -> new ChunkPos(arr[0], arr[1])),
 			chunkPos -> IntStream.of(chunkPos.x, chunkPos.z))
@@ -245,7 +233,6 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 			variables.synchedData.set(JojoModEntityVariables.STOPPED_IN_TIME.param, isFrozen);
 			variables.synchedData.set(JojoModEntityVariables.CAN_SEE_IN_STOPPED_TIME.param, canSee);
 			if (isFrozen) {
-				// should prevent the old position desync if the entity was moving at high speed
 				PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new EntityDirectPosNoLerpPacket(entity.getId(), entity.position()));
 			}
 		}
