@@ -39,7 +39,6 @@ public abstract class GameRendererPartialTickMixin {
 	@Inject(method = "renderItemInHand", at = @At("TAIL"))
 	private void captureFirstPersonHandMask(Camera camera, float partialTick, Matrix4f projectionMatrix, CallbackInfo ci) {
 		if (jojo$renderingHandMask || !TimeStopClientState.isTimeStopped) return;
-		// Если сам игрок (камера) заморожен — его руки от 1-го лица тоже должны оставаться под эффектом таймстопа
 		if (TimeStopClientState.isCameraEntityFrozen) return;
 
 		jojo$renderingHandMask = true;
@@ -48,8 +47,6 @@ public abstract class GameRendererPartialTickMixin {
 			RenderTarget maskTarget = TimeStopShader.getOrCreateMaskTarget();
 
 			maskTarget.bindWrite(false);
-			// Очищаем ТОЛЬКО буфер глубины маски перед отрисовкой руки от 1-го лица,
-			// чтобы блоки перед лицом не обрезали руку/инструмент и не оставалось старых шлейфов глубины
 			RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
 
 			this.renderItemInHand(camera, partialTick, projectionMatrix);
