@@ -4,6 +4,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector4f;
 
 import com.github.standobyte.jojo.client.CustomLevelRenderStages;
@@ -45,6 +46,11 @@ public class TimeStopShader extends RotpShader {
 
     private int sourceEntityId = -1;
     private Vec3 sourcePosition;
+
+    // Сохраняем настоящие 3D-матрицы мира в момент рендера сущностей
+    private final Matrix4f savedModelViewMatrix = new Matrix4f();
+    private final Matrix4f savedProjectionMatrix = new Matrix4f();
+    private boolean hasSavedWorldMatrices = false;
 
     public TimeStopShader() {
         NeoForge.EVENT_BUS.register(this);
@@ -120,6 +126,7 @@ public class TimeStopShader extends RotpShader {
         sawTimeStopActive = false;
         sourceEntityId = -1;
         sourcePosition = null;
+        hasSavedWorldMatrices = false;
         if (unfrozenMaskTarget != null) {
             unfrozenMaskTarget.clear(Minecraft.ON_OSX);
             maskHasData = false;
@@ -169,6 +176,15 @@ public class TimeStopShader extends RotpShader {
         }
         return source;
     }
+    @SubscribeEvent
+    public void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (glslShaderChain != null && event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            savedModelViewMatrix.set(event.getModelViewMatrix());
+            savedProjectionMatrix.set(event.getProjectionMatrix());
+            hasSavedWorldMatrices = true;
+        }
+    }
+
     private Vec2 getScreenOrigin(Minecraft mc, float partialTick) {
         if (mc.options.getCameraType().isFirstPerson() && mc.cameraEntity != null) {
             int camId = mc.cameraEntity.getId();
@@ -194,6 +210,7 @@ public class TimeStopShader extends RotpShader {
 
         Vec3 worldPos = sourcePosition;
         if (targetEntity != null) {
+            // Точный центр головы стенда с учётом его масштаба и интерполяции
             worldPos = targetEntity.getEyePosition(partialTick);
         }
 
@@ -210,9 +227,16 @@ public class TimeStopShader extends RotpShader {
                 1.0F
         );
 
-        Matrix4f viewMatrix = new Matrix4f().rotation(camera.rotation()).invert();
-        clipPos.mul(viewMatrix);
-        clipPos.mul(RenderSystem.getProjectionMatrix());
+        if (hasSavedWorldMatrices) {
+            // Используем реальные 3D-матрицы, которыми рендерился стенд
+            clipPos.mul(savedModelViewMatrix);
+            clipPos.mul(savedProjectionMatrix);
+        } else {
+            Quaternionf invCamRot = camera.rotation().conjugate(new Quaternionf());
+            Matrix4f viewMatrix = new Matrix4f().rotation(invCamRot);
+            clipPos.mul(viewMatrix);
+            clipPos.mul(RenderSystem.getProjectionMatrix());
+        }
 
         float w = Math.abs(clipPos.w) >= 0.001F ? clipPos.w : 0.001F;
         float x = (clipPos.x / w) * 0.5F + 0.5F;
