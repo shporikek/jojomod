@@ -70,8 +70,9 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	public static final int TIME_RESUME_VOICELINE_TICKS = 30;
 
 	public int getWindupTicks() {
-		// Фаза вязкого замедления: ~25% от общей длительности, от 6 до 24 тиков (0.3–1.2 сек)
-		return Math.max(6, Math.min(24, duration / 4));
+		// Стандартная фаза замедления: 23 тика (~1.15 сек, совпадает с моментом замирания волны),
+		// но не больше половины общей длительности способности
+		return Math.min(23, Math.max(4, duration / 2));
 	}
 
 	public boolean isInWindupPhase() {
@@ -107,7 +108,6 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 		if (!level.isClientSide()) {
 			int windup = getWindupTicks();
 			if (tsTicks < windup) {
-				// Плавное замедление движения всех сущностей в зоне таймстопа до полной остановки
 				float progress = (float) tsTicks / (float) windup;
 				double slowFactor = Math.max(0.05, Math.pow(1.0 - progress, 2.0));
 				for (Entity target : ((ServerLevel) level).getAllEntities()) {
@@ -118,7 +118,6 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 					}
 				}
 			} else if (tsTicks == windup) {
-				// Конец фазы замедления -> полная остановка времени
 				TimeStopLevelTracker tracker = TimeStopLevelTracker.get(level);
 				if (tracker != null) {
 					tracker.onEffectWindupFinished();
