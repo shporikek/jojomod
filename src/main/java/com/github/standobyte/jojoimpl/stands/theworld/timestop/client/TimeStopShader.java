@@ -20,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec2;
@@ -37,8 +38,12 @@ public class TimeStopShader extends RotpShader {
     private static RenderTarget unfrozenMaskTarget;
     private static boolean maskHasData = false;
 
-    private static final float RAINBOW_WAVE_TICKS = 43.0F;
-    private static final float FADE_OUT_TICKS = 12.0F;
+    private static final float BASE_WAVE_TICKS = 43.0F;
+    private static final float BASE_FADE_OUT_TICKS = 12.0F;
+    private static final float REFERENCE_TS_DURATION = 60.0F;
+
+    private float currentWaveLength = BASE_WAVE_TICKS;
+    private float currentFadeOutLength = BASE_FADE_OUT_TICKS;
     private float rainbowWaveTicks = -1.0F;
     private float fadeOutTicks = -1.0F;
 
@@ -47,7 +52,6 @@ public class TimeStopShader extends RotpShader {
     private int sourceEntityId = -1;
     private Vec3 sourcePosition;
 
-    // Сохраняем настоящие 3D-матрицы мира в момент рендера сущностей
     private final Matrix4f savedModelViewMatrix = new Matrix4f();
     private final Matrix4f savedProjectionMatrix = new Matrix4f();
     private boolean hasSavedWorldMatrices = false;
@@ -74,13 +78,23 @@ public class TimeStopShader extends RotpShader {
     }
 
     public void set(ManualInitPostChain postChain) {
-        set(postChain, -1, null, false);
+        set(postChain, -1, null, 100, false);
     }
 
     public void set(ManualInitPostChain postChain, int userId, Vec3 userPosition, boolean restartWave) {
+        set(postChain, userId, userPosition, 100, restartWave);
+    }
+
+    public void set(ManualInitPostChain postChain, int userId, Vec3 userPosition, int tsDurationTicks, boolean restartWave) {
         this.glslShaderChain = postChain;
         this.sourceEntityId = userId;
         this.sourcePosition = userPosition;
+
+        float validDuration = Math.max(10.0F, (float) tsDurationTicks);
+        float speedRatio = Mth.clamp(validDuration / REFERENCE_TS_DURATION, 0.20F, 1.0F);
+        this.currentWaveLength = Math.max(8.0F, BASE_WAVE_TICKS * speedRatio);
+        this.currentFadeOutLength = Math.max(4.0F, BASE_FADE_OUT_TICKS * speedRatio);
+
         if (postChain != null) {
             this.fadeOutTicks = -1.0F;
             if (restartWave) {
@@ -100,7 +114,7 @@ public class TimeStopShader extends RotpShader {
 
     public void startFadeOut() {
         if (glslShaderChain != null && !(fadeOutTicks >= 0.0F)) {
-            this.fadeOutTicks = FADE_OUT_TICKS;
+            this.fadeOutTicks = this.currentFadeOutLength;
         }
     }
 
@@ -123,6 +137,8 @@ public class TimeStopShader extends RotpShader {
         glslShaderChain = null;
         rainbowWaveTicks = -1.0F;
         fadeOutTicks = -1.0F;
+        currentWaveLength = BASE_WAVE_TICKS;
+        currentFadeOutLength = BASE_FADE_OUT_TICKS;
         sawTimeStopActive = false;
         sourceEntityId = -1;
         sourcePosition = null;
@@ -210,7 +226,6 @@ public class TimeStopShader extends RotpShader {
 
         Vec3 worldPos = sourcePosition;
         if (targetEntity != null) {
-            // Точный центр головы стенда с учётом его масштаба и интерполяции
             worldPos = targetEntity.getEyePosition(partialTick);
         }
 
@@ -228,7 +243,6 @@ public class TimeStopShader extends RotpShader {
         );
 
         if (hasSavedWorldMatrices) {
-            // Используем реальные 3D-матрицы, которыми рендерился стенд
             clipPos.mul(savedModelViewMatrix);
             clipPos.mul(savedProjectionMatrix);
         } else {
@@ -266,8 +280,8 @@ public class TimeStopShader extends RotpShader {
             float deltaTicks = mc.getTimer().getGameTimeDeltaTicks();
             float partialTick = mc.getTimer().getGameTimeDeltaPartialTick(false);
 
-            if (rainbowWaveTicks >= 0.0F && !(rainbowWaveTicks >= RAINBOW_WAVE_TICKS)) {
-                rainbowWaveTicks = Math.min(RAINBOW_WAVE_TICKS, rainbowWaveTicks + deltaTicks);
+            if (rainbowWaveTicks >= 0.0F && !(rainbowWaveTicks >= currentWaveLength)) {
+                rainbowWaveTicks = Math.min(currentWaveLength, rainbowWaveTicks + deltaTicks);
             }
             if (fadeOutTicks > 0.0F) {
                 fadeOutTicks = Math.max(0.0F, fadeOutTicks - deltaTicks);
@@ -278,12 +292,12 @@ public class TimeStopShader extends RotpShader {
             float tsLengthFlag = fadeOutTicks >= 0.0F
                     ? (tsTicksVal + fadeOutTicks)
                     : (JojoMod.config.getClient().timeStopShake.getAsBoolean() ? 1000.0F : 2000.0F);
-            float fadeLength = fadeOutTicks >= 0.0F ? FADE_OUT_TICKS : 0.0F;
+            float fadeLength = fadeOutTicks >= 0.0F ? currentFadeOutLength : 0.0F;
 
             for (var pass : glslShaderChain.passes) {
                 pass.getEffect().safeGetUniform("TSTicks").set(tsTicksVal);
                 pass.getEffect().safeGetUniform("TSLength").set(tsLengthFlag);
-                pass.getEffect().safeGetUniform("TSEffectLength").set(RAINBOW_WAVE_TICKS);
+                pass.getEffect().safeGetUniform("TSEffectLength").set(currentWaveLength);
                 pass.getEffect().safeGetUniform("FadeInLength").set(fadeLength);
                 pass.getEffect().safeGetUniform("CenterScreenCoord").set(origin.x, origin.y);
             }
@@ -306,7 +320,7 @@ public class TimeStopShader extends RotpShader {
                 close();
             } else if (sawTimeStopActive && !TimeStopClientState.isTimeStopped && !(fadeOutTicks >= 0.0F)) {
                 startFadeOut();
-            } else if (!sawTimeStopActive && rainbowWaveTicks >= RAINBOW_WAVE_TICKS + 40.0F) {
+            } else if (!sawTimeStopActive && rainbowWaveTicks >= currentWaveLength + 40.0F) {
                 close();
             }
         }
