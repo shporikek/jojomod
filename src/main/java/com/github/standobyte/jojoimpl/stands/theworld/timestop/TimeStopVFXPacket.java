@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record TimeStopVFXPacket(ResourceLocation standId, Optional<ResourceLocation> selectedSkin, Optional<Vec3> pos, int userId, TimeStopVFXState state) implements CustomPacketPayload {
+public record TimeStopVFXPacket(ResourceLocation standId, Optional<ResourceLocation> selectedSkin, Optional<Vec3> pos, int userId, int duration, TimeStopVFXState state) implements CustomPacketPayload {
 	private static CustomPacketPayload.Type<TimeStopVFXPacket> type;
 	
 	public enum TimeStopVFXState {
@@ -58,6 +58,7 @@ public record TimeStopVFXPacket(ResourceLocation standId, Optional<ResourceLocat
 				ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs::optional), TimeStopVFXPacket::selectedSkin,
 				StreamCodecs.VEC_3D_APPROX.apply(ByteBufCodecs::optional), TimeStopVFXPacket::pos, 
 				ByteBufCodecs.INT, TimeStopVFXPacket::userId, 
+				ByteBufCodecs.VAR_INT, TimeStopVFXPacket::duration,
 				NeoForgeStreamCodecs.enumCodec(TimeStopVFXState.class), TimeStopVFXPacket::state, 
 				TimeStopVFXPacket::new);
 
@@ -73,7 +74,7 @@ public record TimeStopVFXPacket(ResourceLocation standId, Optional<ResourceLocat
 					switch (payload.state) {
 						case STARTUP -> {
 							if (vfx != null) {
-								timeStopShader.set(vfx, payload.userId(), payload.pos().orElse(null), true);
+								timeStopShader.set(vfx, payload.userId(), payload.pos().orElse(null), payload.duration(), true);
 							} else {
 								JojoMod.getLogger().warn("TimeStop VFX PostChain is NULL for stand {} (skin {})!", payload.standId(), standSkin.skinId);
 							}
@@ -83,7 +84,7 @@ public record TimeStopVFXPacket(ResourceLocation standId, Optional<ResourceLocat
 						}
 						case ACTIVE -> {
 							if (vfx != null) {
-								timeStopShader.set(vfx, payload.userId(), payload.pos().orElse(null), false);
+								timeStopShader.set(vfx, payload.userId(), payload.pos().orElse(null), payload.duration(), false);
 							}
 						}
 						case FADE_OUT -> {
