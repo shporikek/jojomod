@@ -1,4 +1,3 @@
-
 #version 150
 #define PI 3.1415926538
 
@@ -45,6 +44,13 @@ vec3 desaturate(vec3 rgb) {
     OutColor = (Chroma * saturation) + Luma;
 
     return OutColor;
+}
+
+vec3 applyTimeStopMask(vec3 rgb, float maskAlpha) {
+    // Отсекаем полупрозрачные шлейфы кулаков/ауры (alpha < 0.35), 
+    // но сохраняем 100% цвета для самого игрока и плотного тела стенда (alpha > 0.85)
+    float maskWeight = smoothstep(0.35, 0.85, maskAlpha);
+    return mix(desaturate(rgb), rgb, maskWeight);
 }
 
 void main() {
@@ -113,15 +119,15 @@ void main() {
                     fragColor = vec4(rgb, 1.0);
                 }
                 else {
-                    fragColor = vec4(maskAlpha > 0.1 ? rgb : desaturate(rgb), 1.0);
+                    fragColor = vec4(applyTimeStopMask(rgb, maskAlpha), 1.0);
                 }
             }
         }
         else {
-            fragColor = vec4(maskAlpha > 0.1 ? rgb : desaturate(rgb), 1.0);
+            fragColor = vec4(applyTimeStopMask(rgb, maskAlpha), 1.0);
         }
     }
     else {
-        fragColor = vec4(maskAlpha > 0.1 ? rgb : desaturate(rgb), 1.0);
+        fragColor = vec4(applyTimeStopMask(rgb, maskAlpha), 1.0);
     }
 }
