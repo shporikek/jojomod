@@ -70,7 +70,7 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	public static final int TIME_RESUME_VOICELINE_TICKS = 30;
 
 	public int getWindupTicks() {
-		// Стандартная фаза замедления: 23 тика (~1.15 сек, совпадает с моментом замирания волны),
+		// Фаза замедления: 23 тика (~1.15 сек, совпадает с моментом замирания волны),
 		// но не больше половины общей длительности способности
 		return Math.min(23, Math.max(4, duration / 2));
 	}
@@ -107,6 +107,9 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 		tsTicks++;
 		if (!level.isClientSide()) {
 			int windup = getWindupTicks();
+			// Прибавляем время разгона волны, чтобы после её завершения оставались честные 100% заявленного duration
+			int totalDuration = duration + windup;
+
 			if (tsTicks < windup) {
 				float progress = (float) tsTicks / (float) windup;
 				double slowFactor = Math.max(0.05, Math.pow(1.0 - progress, 2.0));
@@ -124,11 +127,11 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 				}
 			}
 
-			if (tsTicks >= duration) {
+			if (tsTicks >= totalDuration) {
 				this.remove();
 				return;
 			}
-			if (tsTicks == duration - TIME_RESUME_SOUND_TICKS) {
+			if (tsTicks == totalDuration - TIME_RESUME_SOUND_TICKS) {
 				doTimeResumeFX();
 			}
 		}
@@ -171,7 +174,9 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 			levelTracker.remove(this);
 			
 			if (timeStopAbility != null) {
-				int cooldown = (int) (tickCount * cooldownMultiplier);
+				// Вычитаем фазу разгона из tickCount, чтобы кулдаун считался только от фактического времени заморозки
+				int effectiveTicks = Math.max(1, tickCount - getWindupTicks());
+				int cooldown = (int) (effectiveTicks * cooldownMultiplier);
 				AbilityCooldownTracker.setCooldown(getStandUser(), timeStopAbility, cooldown);
 			}
 		}
