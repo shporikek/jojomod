@@ -74,7 +74,6 @@ public class LevelRendererPartialTickMixin {
 			RenderTarget mainTarget = mc.getMainRenderTarget();
 			RenderTarget maskTarget = TimeStopShader.getOrCreateMaskTarget();
 
-			// Копируем буфер глубины из основного мира, чтобы блоки и замороженные сущности перекрывали игрока и стенд
 			maskTarget.copyDepthFrom(mainTarget);
 			maskTarget.bindWrite(false);
 
@@ -94,3 +93,4 @@ public class LevelRendererPartialTickMixin {
 		}
 	}
 }
+
