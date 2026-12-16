@@ -47,9 +47,9 @@ vec3 desaturate(vec3 rgb) {
 }
 
 vec3 applyTimeStopMask(vec3 rgb, float maskAlpha) {
-    // Отсекаем полупрозрачные шлейфы кулаков/ауры (alpha < 0.35), 
-    // но сохраняем 100% цвета для самого игрока и плотного тела стенда (alpha > 0.85)
-    float maskWeight = smoothstep(0.35, 0.85, maskAlpha);
+    // Отсекаем полупрозрачные послеобразы и шлейфы кулаков во время барража (даже при наложении),
+    // но сохраняем 100% цвета для игрока, рук от 1-го лица и самого стенда (alpha >= 0.88)
+    float maskWeight = smoothstep(0.88, 0.98, maskAlpha);
     return mix(desaturate(rgb), rgb, maskWeight);
 }
 
