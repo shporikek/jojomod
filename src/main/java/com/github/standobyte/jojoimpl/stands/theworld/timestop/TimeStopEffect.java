@@ -71,7 +71,7 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 	public static final int TIME_RESUME_VOICELINE_TICKS = 30;
 
 	public int getWindupTicks() {
-		// Длительность фазы волны и замедления (23 тика ~ 1.15 сек, совпадает с моментом замирания волны)
+		// Длительность волны шейдера (23 тика ~ 1.15 сек, отсчёт таймстопа начнётся после её завершения)
 		return 23;
 	}
 
@@ -107,26 +107,6 @@ public class TimeStopEffect extends StandEffectInstance implements TimeStopInsta
 		int windup = getWindupTicks();
 		if (windupTicks < windup) {
 			windupTicks++;
-			if (!level.isClientSide()) {
-				// Во время волны мир замедляется, но отсчёт секунд самого таймстопа (tsTicks) ещё не начался
-				float progress = (float) windupTicks / (float) windup;
-				double slowFactor = Math.max(0.05, Math.pow(1.0 - progress, 2.0));
-				for (Entity target : ((ServerLevel) level).getAllEntities()) {
-					if (isInRange(target.blockPosition()) && !canEntityTickInStoppedTime(target)) {
-						Vec3 vel = target.getDeltaMovement();
-						target.setDeltaMovement(vel.x * slowFactor, vel.y * slowFactor, vel.z * slowFactor);
-						target.hurtMarked = true;
-					}
-				}
-
-				if (windupTicks == windup) {
-					// Волна завершилась — окончательно замораживаем мир и начинаем отсчёт секунд таймстопа
-					TimeStopLevelTracker tracker = TimeStopLevelTracker.get(level);
-					if (tracker != null) {
-						tracker.onEffectWindupFinished();
-					}
-				}
-			}
 			return;
 		}
 
